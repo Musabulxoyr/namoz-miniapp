@@ -1,0 +1,15 @@
+[
+{"id":"husariy","name":"Mahmud Xalil al-Husariy","photo":"img/husariy.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.husary/{n}.mp3","https://server13.mp3quran.net/husr/{nnn}.mp3"]},
+{"id":"basit","name":"Abdul Basit Abdus-Samad","photo":"img/basit.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/{n}.mp3","https://server7.mp3quran.net/basit/{nnn}.mp3"]},
+{"id":"minshaviy","name":"Muhammad Siddiq al-Minshaviy","photo":"img/minshaviy.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.minshawi/{n}.mp3","https://server10.mp3quran.net/minsh/{nnn}.mp3"]},
+{"id":"alafasi","name":"Mishari Rashid Alafasi","photo":"img/alafasi.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/{n}.mp3"]},
+{"id":"sudais","name":"Abdurrahmon as-Sudais","photo":"img/sudais.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.abdurrahmaansudais/{n}.mp3","https://server11.mp3quran.net/sds/{nnn}.mp3"]},
+{"id":"shuraim","name":"Saud ash-Shuraim","photo":"img/shuraim.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.saoodshuraym/{n}.mp3","https://server7.mp3quran.net/shur/{nnn}.mp3"]},
+{"id":"maher","name":"Mahir al-Muayqiliy","photo":"img/maher.jpg","urls":["https://cdn.islamic.network/quran/audio-surah/128/ar.mahermuaiqly/{n}.mp3","https://server12.mp3quran.net/maher/{nnn}.mp3"]},
+{"id":"dosari","name":"Yasser ad-Dosari","photo":"img/dosari.jpg","urls":["https://server11.mp3quran.net/yasser/{nnn}.mp3"]},
+{"id":"alijon","name":"Alijon qori","photo":"img/alijon.jpg","uz":true,"urls":[]},
+{"id":"ayyub","name":"Muhammad Ayyub qori","photo":"img/ayyub.jpg","uz":true,"urls":[]},
+{"id":"abdugani","name":"Abdug'ani qori","photo":"img/abdugani.jpg","uz":true,"urls":[]},
+{"id":"abdulloh","name":"Abdulloh qori","photo":"img/abdulloh.jpg","uz":true,"urls":[]},
+{"id":"ismoil","name":"Ismoil qori","photo":"img/ismoil.jpg","uz":true,"urls":[]}
+]
