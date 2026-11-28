@@ -9,7 +9,9 @@ from aiogram.types import (Message, CallbackQuery, InlineKeyboardMarkup,
 
 TOKEN = os.environ["BOT_TOKEN"].strip().replace(" ", "").replace("\n", "")
 URL = os.environ["WEBAPP_URL"].strip().rstrip("/")            # https://....up.railway.app
-ADMIN = int(os.environ["ADMIN_ID"])       # sizning Telegram ID raqamingiz
+# bitta yoki bir nechta admin: ADMIN_ID=111111111 yoki ADMIN_ID=111111111,222222222
+ADMINS = {int(x) for x in os.environ["ADMIN_ID"].replace(" ", "").split(",") if x}
+ADMIN = min(ADMINS)
 DB = os.environ.get("DB_PATH", "users.db")
 AUDIO_DIR = os.environ.get("AUDIO_DIR", "audio")   # o'zbek qorilar mp3 fayllari papkasi
 # qori rasmlari: AUDIO_DIR bilan bir papkada (masalan /data/img), xohlasangiz IMG_DIR bilan o'zgartiring
@@ -134,7 +136,7 @@ async def start(m: Message, command: CommandObject):
     await m.answer("Assalomu alaykum! Qur'onni mashhur qorilar ovozida tinglang.", reply_markup=kb)
 
 
-@dp.message(Command("stat"), F.from_user.id == ADMIN)
+@dp.message(Command("stat"), F.from_user.id.in_(ADMINS))
 async def stat(m: Message):
     with db() as c:
         n = c.execute("select count(*) from users").fetchone()[0]
@@ -146,7 +148,7 @@ CUR = {}  # admin tanlagan qori: /qori alijon
 
 def parse_audio(m: Message):
     """(qori_id, sura_raqami) yoki None. Izoh 'alijon 5' yoki /qori rejimi + fayl nomidagi raqam."""
-    if m.from_user.id != ADMIN or not (m.audio or m.document):
+    if m.from_user.id not in ADMINS or not (m.audio or m.document):
         return None
     cap = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,3})", (m.caption or "").strip())
     if cap:
@@ -162,7 +164,7 @@ def parse_audio(m: Message):
     return None
 
 
-@dp.message(Command("qori"), F.from_user.id == ADMIN)
+@dp.message(Command("qori"), F.from_user.id.in_(ADMINS))
 async def set_qori(m: Message):
     arg = (m.text or "").split(maxsplit=1)
     ids = [x["id"] for x in QORI]
@@ -181,7 +183,7 @@ async def set_qori(m: Message):
                    "Tugagach: /qori")
 
 
-@dp.message(F.from_user.id == ADMIN, F.audio | F.document, parse_audio)
+@dp.message(F.from_user.id.in_(ADMINS), F.audio | F.document, parse_audio)
 async def save_audio(m: Message):
     qid, n = parse_audio(m)
     q = next((x for x in QORI if x["id"] == qid), None)
@@ -223,7 +225,7 @@ async def save_audio(m: Message):
 
 def parse_photo(m: Message):
     """Rasm izohida qori id si bo'lsa (masalan: alijon) shu id ni qaytaradi."""
-    if m.from_user.id != ADMIN:
+    if m.from_user.id not in ADMINS:
         return None
     is_img = bool(m.photo) or (m.document and (m.document.mime_type or "").startswith("image/"))
     cap = (m.caption or "").strip().lower()
@@ -232,7 +234,7 @@ def parse_photo(m: Message):
     return None
 
 
-@dp.message(F.from_user.id == ADMIN, F.photo | F.document, parse_photo)
+@dp.message(F.from_user.id.in_(ADMINS), F.photo | F.document, parse_photo)
 async def save_photo(m: Message):
     qid = parse_photo(m)
     f = m.photo[-1] if m.photo else m.document
@@ -245,24 +247,24 @@ async def save_photo(m: Message):
     await m.reply(f"Rasm saqlandi: {qid}")
 
 
-@dp.message(F.from_user.id == ADMIN, ~F.text.startswith("/"))
+@dp.message(F.from_user.id.in_(ADMINS), ~F.text.startswith("/"))
 async def admin_msg(m: Message):
-    pending[ADMIN] = (m.chat.id, m.message_id)
+    pending[m.from_user.id] = (m.chat.id, m.message_id)
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text="✅ Hammaga yuborish", callback_data="send"),
         InlineKeyboardButton(text="❌ Bekor qilish", callback_data="cancel")]])
     await m.reply("Shu xabar hamma foydalanuvchiga yuborilsinmi?", reply_markup=kb)
 
 
-@dp.callback_query(F.data == "cancel", F.from_user.id == ADMIN)
+@dp.callback_query(F.data == "cancel", F.from_user.id.in_(ADMINS))
 async def cancel(cb: CallbackQuery):
-    pending.pop(ADMIN, None)
+    pending.pop(cb.from_user.id, None)
     await cb.message.edit_text("Bekor qilindi.")
 
 
-@dp.callback_query(F.data == "send", F.from_user.id == ADMIN)
+@dp.callback_query(F.data == "send", F.from_user.id.in_(ADMINS))
 async def send_all(cb: CallbackQuery):
-    p = pending.pop(ADMIN, None)
+    p = pending.pop(cb.from_user.id, None)
     if not p:
         await cb.answer("Xabar topilmadi", show_alert=True)
         return
