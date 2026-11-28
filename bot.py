@@ -12,6 +12,8 @@ URL = os.environ["WEBAPP_URL"]            # https://....up.railway.app
 ADMIN = int(os.environ["ADMIN_ID"])       # sizning Telegram ID raqamingiz
 DB = os.environ.get("DB_PATH", "users.db")
 AUDIO_DIR = os.environ.get("AUDIO_DIR", "audio")   # o'zbek qorilar mp3 fayllari papkasi
+# qori rasmlari: AUDIO_DIR bilan bir papkada (masalan /data/img), xohlasangiz IMG_DIR bilan o'zgartiring
+IMG_DIR = os.environ.get("IMG_DIR") or os.path.join(os.path.dirname(AUDIO_DIR.rstrip("/")), "img")
 
 bot = Bot(TOKEN)
 dp = Dispatcher()
@@ -73,6 +75,15 @@ async def qori_loop():
 
 async def index(_):
     return web.FileResponse("index.html")
+
+
+async def img(request):
+    name = os.path.basename(request.match_info["name"])
+    for d in (IMG_DIR, "img"):  # avval volume, keyin repodagi img papka
+        p = os.path.join(d, name)
+        if os.path.isfile(p):
+            return web.FileResponse(p)
+    raise web.HTTPNotFound()
 
 
 async def qorilar(_):
@@ -210,6 +221,30 @@ async def save_audio(m: Message):
         pass
 
 
+def parse_photo(m: Message):
+    """Rasm izohida qori id si bo'lsa (masalan: alijon) shu id ni qaytaradi."""
+    if m.from_user.id != ADMIN:
+        return None
+    is_img = bool(m.photo) or (m.document and (m.document.mime_type or "").startswith("image/"))
+    cap = (m.caption or "").strip().lower()
+    if is_img and cap in [q["id"] for q in QORI]:
+        return cap
+    return None
+
+
+@dp.message(F.from_user.id == ADMIN, F.photo | F.document, parse_photo)
+async def save_photo(m: Message):
+    qid = parse_photo(m)
+    f = m.photo[-1] if m.photo else m.document
+    os.makedirs(IMG_DIR, exist_ok=True)
+    try:
+        await bot.download(f, destination=os.path.join(IMG_DIR, f"{qid}.jpg"))
+    except Exception as e:
+        await m.reply(f"Rasm saqlanmadi: {e}")
+        return
+    await m.reply(f"Rasm saqlandi: {qid}")
+
+
 @dp.message(F.from_user.id == ADMIN, ~F.text.startswith("/"))
 async def admin_msg(m: Message):
     pending[ADMIN] = (m.chat.id, m.message_id)
@@ -264,8 +299,8 @@ async def main():
     app.router.add_get("/api/qorilar", qorilar)
     os.makedirs(AUDIO_DIR, exist_ok=True)
     app.router.add_static("/audio", AUDIO_DIR)
-    if os.path.isdir("img"):
-        app.router.add_static("/img", "img")
+    os.makedirs(IMG_DIR, exist_ok=True)
+    app.router.add_get("/img/{name}", img)
     r = web.AppRunner(app)
     await r.setup()
     await web.TCPSite(r, "0.0.0.0", int(os.environ.get("PORT", 8080))).start()
