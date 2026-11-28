@@ -15,7 +15,7 @@
 .tabs{display:flex;gap:6px;margin:16px 0 12px}.tabs button{flex:1;padding:10px;border:0;border-radius:10px;background:var(--sec);color:var(--tx);font:inherit}
 .tabs button.on{background:var(--ac);color:#fff}
 .d{padding:12px 14px;border-radius:12px;background:var(--sec);margin-bottom:8px}.d h4{margin:0 0 6px}.d .ar{font-size:22px;direction:rtl;text-align:right;line-height:1.9;margin:0 0 6px}.d p{margin:0;color:var(--hint)}.q i{position:relative}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.q{text-align:center;font-size:13px;background:none;border:0;color:var(--tx);padding:4px}.q i{display:flex;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;background:var(--ac);color:#fff;font:700 24px/1 system-ui;align-items:center;justify-content:center;overflow:hidden;font-style:normal}.q i img{width:100%;height:100%;object-fit:cover}.q.off{opacity:.45}h5{margin:14px 0 8px;color:var(--hint);font-size:14px;font-weight:600}.sl{display:grid;gap:6px}.sl button{display:flex;gap:10px;text-align:left;padding:12px;border:0;border-radius:10px;background:var(--sec);color:var(--tx);font:inherit}.sl button.on{background:var(--ac);color:#fff}.sl span{width:28px;color:var(--hint)}.sl .on span{color:#fff}.bk{border:0;background:none;color:var(--ac);font:inherit;padding:0 0 8px}#a{position:sticky;bottom:0;width:100%;margin-top:10px}.hide{display:none}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.q{text-align:center;font-size:13px;background:none;border:0;color:var(--tx);padding:4px}.q i{display:flex;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;background:var(--ac);color:#fff;font:700 24px/1 system-ui;align-items:center;justify-content:center;overflow:hidden;font-style:normal}.q i img{width:100%;height:100%;object-fit:cover}.q.off{opacity:.45}h5{margin:14px 0 8px;color:var(--hint);font-size:14px;font-weight:600}.sl{display:grid;gap:6px}.sl button{display:flex;gap:10px;text-align:left;padding:12px;border:0;border-radius:10px;background:var(--sec);color:var(--tx);font:inherit}.sl button.on{background:var(--ac);color:#fff}.sl span{width:28px;color:var(--hint)}.sl .on span{color:#fff}.sl button.off{opacity:.4}.bk{border:0;background:none;color:var(--ac);font:inherit;padding:0 0 8px}#a{position:sticky;bottom:0;width:100%;margin-top:10px}.hide{display:none}
 </style></head><body>
 <section id="q"><div id="ql">Yuklanmoqda...</div><div id="sl" class="hide"><button class="bk" id="bk">&lsaquo; Qorilar</button><b id="qn"></b><div class="sl" id="ss"></div><audio id="a" controls></audio><p class="sf" id="er"></p></div></section>
 <script>const tg=Telegram.WebApp;tg.ready();tg.expand();
@@ -31,12 +31,12 @@ async function loadQ(){
  document.querySelectorAll(".q").forEach(b=>b.onclick=()=>{const q=QR.find(x=>x.id===b.dataset.i);if(!q.url){tg.showAlert("Bu qori audiosi hali ulanmagan.");return}openQ(q)});
 }
 function openQ(q){cur=q;$("#ql").classList.add("hide");$("#sl").classList.remove("hide");$("#qn").textContent=q.name;$("#er").textContent="";
- $("#ss").innerHTML=SN.map((s,i)=>`<button data-n="${i+1}"><span>${i+1}</span>${s}</button>`).join("");
+ $("#ss").innerHTML=SN.map((s,i)=>{const n=i+1,tgo=q.have&&!q.have.includes(n)&&(q.tg||[]).includes(n),off=q.have&&!q.have.includes(n)&&!tgo;return `<button class="${off?"off":""}" data-n="${n}"><span>${n}</span>${s}${tgo?" ✈":""}</button>`}).join("");
  document.querySelectorAll("#ss button").forEach(b=>b.onclick=()=>play(b))}
-function play(b){const n=b.dataset.n,a=$("#a");$("#er").textContent="";
+function play(b){const n=+b.dataset.n,a=$("#a");$("#er").textContent="";
+ if(cur.have&&!cur.have.includes(n)){a.pause();if((cur.tg||[]).includes(n)&&cur.bot){tg.openTelegramLink("https://t.me/"+cur.bot+"?start="+cur.id+"_"+n)}else{tg.showAlert("Bu sura hali yuklanmagan.")}return}
  document.querySelectorAll("#ss button").forEach(x=>x.classList.toggle("on",x===b));
  a.src=cur.url.replace("{n}",n).replace("{nnn}",String(n).padStart(3,"0"));a.play().catch(()=>{})}
 $("#a").onerror=()=>{$("#er").textContent="Bu sura yuklanmadi. Boshqa qori yoki suranini tanlang."};
 $("#bk").onclick=()=>{$("#a").pause();$("#sl").classList.add("hide");$("#ql").classList.remove("hide")};
-loadQ();
 loadQ();</script></body></html>
