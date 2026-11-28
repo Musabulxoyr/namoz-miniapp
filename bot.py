@@ -7,8 +7,8 @@ from aiogram.exceptions import TelegramRetryAfter, TelegramForbiddenError
 from aiogram.types import (Message, CallbackQuery, InlineKeyboardMarkup,
                            InlineKeyboardButton, WebAppInfo, MenuButtonWebApp)
 
-TOKEN = os.environ["BOT_TOKEN"]
-URL = os.environ["WEBAPP_URL"]            # https://....up.railway.app
+TOKEN = os.environ["BOT_TOKEN"].strip().replace(" ", "").replace("\n", "")
+URL = os.environ["WEBAPP_URL"].strip().rstrip("/")            # https://....up.railway.app
 ADMIN = int(os.environ["ADMIN_ID"])       # sizning Telegram ID raqamingiz
 DB = os.environ.get("DB_PATH", "users.db")
 AUDIO_DIR = os.environ.get("AUDIO_DIR", "audio")   # o'zbek qorilar mp3 fayllari papkasi
