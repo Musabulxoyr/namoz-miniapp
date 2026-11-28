@@ -142,9 +142,12 @@ def parse_audio(m: Message):
         return cap.group(1).lower(), int(cap.group(2))
     if CUR.get("q"):
         f = m.audio or m.document
-        num = re.search(r"\d+", f.file_name or "")
+        # 1) izohdagi "СУРА 7" / "Sura 7" ; 2) fayl nomidagi raqam ; 3) izohdagi birinchi raqam
+        num = (re.search(r"(?:сура|sura|surah)\s*[-№#:]?\s*(\d{1,3})", m.caption or "", re.I)
+               or re.search(r"\d{1,3}", f.file_name or "")
+               or re.search(r"\d{1,3}", m.caption or ""))
         if num:
-            return CUR["q"], int(num.group())
+            return CUR["q"], int(num.group(1) if num.re.groups else num.group())
     return None
 
 
